@@ -126,6 +126,8 @@ Generated files are ignored by Git because they are reproducible from the pinned
 │   ├── 02_load_data.sql
 │   ├── 03_validation.sql
 │   └── 04_analytical_queries.sql
+├── tableau/
+│   └── README.md                 # dashboard build guide
 └── tests/
     └── test_generate_data.py
 ```
