@@ -71,6 +71,11 @@ UNION ALL
 SELECT 'claim_payer', COUNT(*)
 FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_CLAIM F
 LEFT JOIN PORTFOLIO_DB.HEALTH_ANALYTICS.DIM_PAYER D ON F.payer_id = D.payer_id
+WHERE D.payer_id IS NULL
+UNION ALL
+SELECT 'patient_payer', COUNT(*)
+FROM PORTFOLIO_DB.HEALTH_ANALYTICS.DIM_PATIENT P
+LEFT JOIN PORTFOLIO_DB.HEALTH_ANALYTICS.DIM_PAYER D ON P.primary_payer_id = D.payer_id
 WHERE D.payer_id IS NULL;
 
 -- 4. Claim status and amount rules: every count should be zero.
@@ -94,6 +99,7 @@ WHERE claim_status = 'Open'
       paid_amount = 0
       AND outstanding_amount = allowed_amount
       AND paid_date IS NULL
+      AND aging_days IS NOT NULL
       AND aging_days = DATEDIFF('day', submitted_date, TO_DATE('2026-01-31'))
       AND denial_flag = FALSE
       AND denial_reason IS NULL
@@ -110,7 +116,15 @@ WHERE claim_status = 'Denied'
       AND outstanding_amount = 0
       AND paid_date IS NULL
       AND aging_days IS NULL
-      AND denial_reason IS NOT NULL
+      AND denial_reason IN (
+          'Medical necessity',
+          'Missing prior authorization',
+          'Eligibility or coverage',
+          'Coding error',
+          'Duplicate claim',
+          'Timely filing',
+          'Coordination of benefits'
+      )
   )
 UNION ALL
 SELECT 'non_denied_rule', COUNT(*)
@@ -123,7 +137,37 @@ WHERE claim_status <> 'Denied'
       AND patient_responsibility <= allowed_amount
       AND denial_flag = FALSE
       AND denial_reason IS NULL
-  );
+  )
+UNION ALL
+SELECT 'denial_reason_invalid', COUNT(*)
+FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_CLAIM
+WHERE denial_flag = TRUE
+  AND (
+      denial_reason IS NULL
+      OR denial_reason NOT IN (
+          'Medical necessity',
+          'Missing prior authorization',
+          'Eligibility or coverage',
+          'Coding error',
+          'Duplicate claim',
+          'Timely filing',
+          'Coordination of benefits'
+      )
+  )
+UNION ALL
+SELECT 'amount_bounds_invalid', COUNT(*)
+FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_CLAIM
+WHERE billed_amount <= 0
+   OR allowed_amount < 0
+   OR paid_amount < 0
+   OR patient_responsibility < 0
+   OR outstanding_amount < 0
+   OR allowed_amount > billed_amount
+   OR paid_amount > allowed_amount
+   OR outstanding_amount > allowed_amount
+   OR patient_responsibility > allowed_amount
+   OR (claim_status = 'Denied' AND denial_flag = FALSE)
+   OR (claim_status <> 'Denied' AND denial_flag = TRUE);
 
 -- 5. Date, length-of-stay, and cross-table consistency: every count should be zero.
 SELECT 'encounter_date_or_los_invalid' AS check_name, COUNT(*) AS failing_rows
@@ -132,6 +176,34 @@ WHERE encounter_end_date < encounter_start_date
    OR length_of_stay_days <> DATEDIFF('day', encounter_start_date, encounter_end_date)
    OR encounter_start_date < TO_DATE('2024-01-01')
    OR encounter_end_date > TO_DATE('2025-12-31')
+   OR encounter_type NOT IN ('Outpatient', 'Telehealth', 'Emergency', 'Observation', 'Inpatient')
+   OR (
+       encounter_type = 'Inpatient'
+       AND (
+           length_of_stay_days < 1
+           OR admission_source IS NULL
+           OR admission_source NOT IN ('Emergency department', 'Physician referral', 'Direct admission')
+           OR discharge_disposition IS NULL
+           OR discharge_disposition NOT IN ('Home', 'Home with home health', 'Skilled nursing facility', 'Inpatient rehabilitation')
+       )
+   )
+   OR (
+       encounter_type = 'Observation'
+       AND (
+           length_of_stay_days NOT BETWEEN 0 AND 2
+           OR admission_source IS NOT NULL
+           OR discharge_disposition IS NULL
+           OR discharge_disposition NOT IN ('Home', 'Home with home health')
+       )
+   )
+   OR (
+       encounter_type NOT IN ('Inpatient', 'Observation')
+       AND (
+           length_of_stay_days <> 0
+           OR admission_source IS NOT NULL
+           OR discharge_disposition IS NOT NULL
+       )
+   )
 UNION ALL
 SELECT 'claim_encounter_field_mismatch', COUNT(*)
 FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_CLAIM C
@@ -144,4 +216,18 @@ UNION ALL
 SELECT 'encounter_primary_payer_mismatch', COUNT(*)
 FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_ENCOUNTER E
 JOIN PORTFOLIO_DB.HEALTH_ANALYTICS.DIM_PATIENT P ON E.patient_id = P.patient_id
-WHERE E.payer_id <> P.primary_payer_id;
+WHERE E.payer_id <> P.primary_payer_id
+UNION ALL
+SELECT 'claim_timing_invalid', COUNT(*)
+FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_CLAIM
+WHERE submitted_date <= service_date
+   OR submitted_date > DATEADD('day', 14, service_date)
+   OR submitted_date > TO_DATE('2026-01-31')
+UNION ALL
+SELECT 'overlapping_patient_encounters', COUNT(*)
+FROM PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_ENCOUNTER A
+JOIN PORTFOLIO_DB.HEALTH_ANALYTICS.FACT_ENCOUNTER B
+  ON A.patient_id = B.patient_id
+ AND A.encounter_id < B.encounter_id
+ AND A.encounter_start_date <= B.encounter_end_date
+ AND B.encounter_start_date <= A.encounter_end_date;

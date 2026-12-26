@@ -8,7 +8,7 @@ All rows are synthetic. Fields named `is_synthetic` are `TRUE` for every row. Em
 - Money is stored to two decimal places in CSV and targets `NUMBER(14,2)` in Snowflake.
 - Booleans are written as `TRUE` / `FALSE`.
 - `date_key` is an integer `YYYYMMDD`; all other keys are descriptive strings with a `SYN-` prefix.
-- Foreign keys are logical. Integrity is tested by the generator test suite and by the validation SQL after loading.
+- Foreign keys are logical. The generator tests check relationships on a small generated dataset; `sql/03_validation.sql` rechecks the relationships listed in [VALIDATION_RECORD.md](VALIDATION_RECORD.md) on the loaded data. That record states the exact coverage and limits.
 
 ## `dim_date` — one row per calendar day
 

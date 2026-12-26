@@ -8,7 +8,7 @@ The default dataset (generator version 1.0.0, schema version 1.0.0, seed `202612
 
 **All six files loaded successfully with zero errors, and all live validation checks returned zero failures.**
 
-Snowflake reported server version `10.44.109`. The `PORTFOLIO_DB.HEALTH_ANALYTICS` schema contains the six tables below. The X-Small `PORTFOLIO_WH` warehouse was created with `AUTO_SUSPEND = 60`, `AUTO_RESUME = TRUE`, and `INITIALLY_SUSPENDED = TRUE`; after validation it was explicitly suspended. Live warehouse metadata confirmed `SUSPENDED`, `X-Small`, auto-suspend 60, auto-resume enabled.
+Snowflake reported server version `10.44.109`. The `PORTFOLIO_DB.HEALTH_ANALYTICS` schema contains the six tables below. The X-Small `PORTFOLIO_WH` warehouse was created with `AUTO_SUSPEND = 60`, `AUTO_RESUME = TRUE`, and `INITIALLY_SUSPENDED = TRUE`; after the final validation run it was explicitly suspended. Live warehouse metadata confirmed `SUSPENDED`, `X-Small`, auto-suspend 60, and auto-resume enabled.
 
 ### Loaded row counts
 
@@ -29,16 +29,20 @@ Each `COPY INTO` reported `rows_parsed = rows_loaded`, `errors_seen = 0`, and `f
 |---|---|---:|
 | Row counts vs. default manifest | 6 tables | 0 variances / 0 row-count differences |
 | Every row flagged synthetic | 6 tables | 0 non-synthetic rows |
-| Orphan keys | Encounter → patient/provider/payer; claim → encounter/patient/provider/payer (7 relationships) | 0 orphans |
+| Orphan keys | Encounter → patient/provider/payer; claim → encounter/patient/provider/payer; patient → payer (8 relationships) | 0 orphans |
 | Paid claim rule | 36,001 lines | 0 |
 | Open claim rule | 2,193 lines | 0 |
 | Denied claim rule | 3,284 lines | 0 |
-| Other non-denied claim rules | All non-denied lines | 0 |
-| Encounter dates and length-of-stay arithmetic | 20,000 rows | 0 |
+| Other non-denied claim rules | 38,194 lines | 0 |
+| Denial-reason allowed values | All lines with `denial_flag = TRUE` | 0 invalid |
+| Amount sign and relationship bounds | 41,478 lines | 0 |
+| Encounter dates, length-of-stay arithmetic, allowed types, and type-specific fields | 20,000 rows | 0 |
 | Claim-to-encounter inherited fields and service date | 41,478 lines | 0 mismatches |
 | Encounter payer vs. patient primary payer | 20,000 rows | 0 mismatches |
+| Claim submission timing: 1–14 days after service and not after the snapshot | 41,478 lines | 0 invalid |
+| Overlapping encounters for the same patient | 20,000 encounter rows, compared pairwise per patient | 0 overlapping pairs |
 
-The claim-rule checks cover amount relationships, payment-date bounds, aging arithmetic against the 2026-01-31 snapshot, denial flags and reasons, and nullability.
+The claim-rule checks cover amount relationships and non-negativity, payment-date bounds, aging arithmetic against the 2026-01-31 snapshot, denial flags and allowed reason values, and required nullability. The encounter check covers inpatient admission-source and disposition values, observation rules, and same-day rules for outpatient, telehealth, and emergency encounters.
 
 ### Independent live aggregates
 
@@ -65,6 +69,6 @@ The full default local output was also audited: all six SHA-256 hashes matched t
 
 ## What this does and does not establish
 
-**Established:** the repository's CSV output agrees with its manifest; Snowflake accepted the DDL, six compressed CSV uploads, and six `COPY INTO` loads; stored row counts match; declared structural and relational invariants hold on the stored data; the warehouse is suspended.
+**Established:** the repository's CSV output agrees with its manifest; Snowflake accepted the DDL, six compressed CSV uploads, and six `COPY INTO` loads; stored row counts match; every check listed in the live table above returned zero failures; the warehouse is suspended.
 
-**Not established:** clinical, actuarial, or real-world validity of the invented patterns; correctness of the not-yet-written analytical query pack or Tableau dashboards; performance at larger scale; behavior after refreshing or changing the seed. A fresh default load is reproducible from the generator, not an ongoing live data feed.
+**Not established:** every convention in the data dictionary beyond the predicates checked above—for example, ID prefixes and enumerations such as `sex_at_birth`, `payer_type`, and specialty are generator-test concerns, not exhaustive live SQL checks; the SQL checks were not mutation-tested against deliberately corrupted rows in Snowflake; clinical, actuarial, or real-world validity of the invented patterns; correctness of the not-yet-written analytical query pack or Tableau dashboards; performance at larger scale; behavior after refreshing or changing the seed. A fresh default load is reproducible from the generator, not an ongoing live data feed.
