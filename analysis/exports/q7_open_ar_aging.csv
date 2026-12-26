@@ -1,0 +1,7 @@
+aging_bucket,open_lines,outstanding_amount,pct_of_open_outstanding,avg_days_outstanding,is_synthetic
+0-30,277,168003.45,10.19,25.9,TRUE
+31-60,657,518650.48,31.44,45.3,TRUE
+61-90,372,259723.03,15.75,74.8,TRUE
+91-180,400,307257.47,18.63,134.0,TRUE
+181-365,140,155963.40,9.46,270.2,TRUE
+366+,347,239820.95,14.54,557.7,TRUE

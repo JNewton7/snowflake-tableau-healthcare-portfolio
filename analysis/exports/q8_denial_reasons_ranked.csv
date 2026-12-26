@@ -1,0 +1,8 @@
+reason_rank,denial_reason,denied_lines,affected_encounters,denied_billed_amount,pct_of_denied_lines,pct_of_denied_billed,cumulative_pct_of_denied_lines,is_synthetic
+1,Medical necessity,756,741,1385603.30,23.02,25.58,23.02,TRUE
+2,Missing prior authorization,661,650,950055.06,20.13,17.54,43.15,TRUE
+3,Coding error,489,485,807957.99,14.89,14.92,58.04,TRUE
+4,Eligibility or coverage,474,470,722988.36,14.43,13.35,72.47,TRUE
+5,Duplicate claim,318,317,686072.77,9.68,12.67,82.16,TRUE
+6,Coordination of benefits,306,303,451106.49,9.32,8.33,91.47,TRUE
+7,Timely filing,280,280,411913.47,8.53,7.61,100.00,TRUE

@@ -1,0 +1,6 @@
+encounter_type,encounter_count,unique_patients,encounter_share_pct,total_allowed_amount,allowed_per_encounter,avg_length_of_stay_days,is_synthetic
+Outpatient,10306,3636,51.53,2232572.04,216.63,0.00,TRUE
+Inpatient,3166,1839,15.83,24631318.10,7779.95,4.11,TRUE
+Emergency,3084,2034,15.42,2978734.67,965.87,0.00,TRUE
+Telehealth,2032,1502,10.16,137036.79,67.44,0.00,TRUE
+Observation,1412,1127,7.06,1182785.86,837.67,0.92,TRUE

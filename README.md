@@ -2,7 +2,7 @@
 
 An independent portfolio project turning a **fictional healthcare claims and utilization dataset** into a governed star schema, reusable analytical SQL, and two Tableau Public dashboards.
 
-> **Status: in development — Snowflake live and validated.** The deterministic generator and local tests are working. On 2026-12-26 the portfolio schema was created in Snowflake, all six tables loaded, and the structural and relational validation checks passed. The analytical query pack and Tableau dashboards are still to do.
+> **Status: in development — Snowflake live, validated, and analytical SQL complete.** The deterministic generator and local tests are working. On 2026-12-26 the portfolio schema was created in Snowflake, all six tables loaded, the structural and relational validation checks passed, and all eight documented analytical queries executed and matched an independent raw-CSV recomputation. The Tableau dashboards are still to do.
 
 ## Synthetic-data notice
 
@@ -109,7 +109,12 @@ Generated files are ignored by Git because they are reproducible from the pinned
 ```text
 .
 ├── README.md
+├── analysis/
+│   ├── README.md
+│   ├── verify_analytics.py
+│   └── exports/                  # eight verified CSV extracts + manifest
 ├── docs/
+│   ├── ANALYTICAL_QUERIES.md
 │   ├── DATA_DICTIONARY.md
 │   └── VALIDATION_RECORD.md
 ├── generator/
@@ -119,7 +124,8 @@ Generated files are ignored by Git because they are reproducible from the pinned
 │   ├── 00_setup.sql
 │   ├── 01_create_tables.sql
 │   ├── 02_load_data.sql
-│   └── 03_validation.sql
+│   ├── 03_validation.sql
+│   └── 04_analytical_queries.sql
 └── tests/
     └── test_generate_data.py
 ```
@@ -133,8 +139,17 @@ These scripts were executed successfully against the portfolio Snowflake trial a
 3. Generate the CSVs locally. In Snowsight, upload each file to its table-named stage subfolder: `@PORTFOLIO_DB.HEALTH_ANALYTICS.CSV_STAGE/<table>/` (for example, `.../dim_payer/dim_payer.csv`).
 4. Run `sql/02_load_data.sql` to `COPY INTO` each table by matching CSV headers. Columns that are blank in CSV are treated as `NULL`.
 5. Run `sql/03_validation.sql` and compare with `data/raw/manifest.json`.
+6. Run `sql/04_analytical_queries.sql` for the eight dashboard-ready analyses.
 
 The X-Small warehouse is configured to auto-suspend after 60 seconds idle. It was explicitly suspended after the live validation run. Drop or suspend objects when finished; a trial has limited credits and time.
+
+## Analytical queries
+
+The query pack is in [`sql/04_analytical_queries.sql`](sql/04_analytical_queries.sql). It uses CTEs and window functions for monthly utilization and allowed cost, payer mix, encounter-type cost, inpatient length of stay, 30-day readmissions, payer denial rates, open accounts-receivable aging, and denial reasons. [The analytical query guide](docs/ANALYTICAL_QUERIES.md) defines every metric, states the observed synthetic results, and records the independent verification.
+
+Frozen Tableau-ready outputs of those queries are in [`analysis/exports/`](analysis/exports/), with a checksum manifest and notes in [`analysis/README.md`](analysis/README.md). After regenerating the raw data, `python analysis/verify_analytics.py` recomputes all eight result sets independently from the raw CSVs and checks every value in the frozen exports.
+
+Headline snapshot: 20,000 encounters across 4,280 patients; $31,162,447.46 allowed cost proxy; 7.92% claim-line denial rate; $1,649,418.78 open outstanding; and a 17.65% unadjusted 30-day inpatient readmission rate among 3,020 eligible index discharges. These are invented patterns for the portfolio, not real-world benchmarks.
 
 ## Validation
 
@@ -148,7 +163,7 @@ The local `unittest` suite checks a smaller deterministic dataset for:
 - monetary invariants and status rules for `Paid`, `Open`, and `Denied` lines;
 - CSV headers, manifest row counts, SHA-256 checksums, and repeatable file bytes.
 
-The full default run is checked separately for output counts and manifest consistency. The Snowflake bootstrap, DDL, six-table load, and expanded validation SQL were executed live on 2026-12-26. Every row count matched; synthetic-flag, orphan-key, claim-rule, and cross-table consistency checks all returned zero failures. The [live validation record](docs/VALIDATION_RECORD.md) lists the observed results and limits. The analytical query pack and both Tableau workbooks are still to do.
+The full default run is checked separately for output counts and manifest consistency. The Snowflake bootstrap, DDL, six-table load, and expanded validation SQL were executed live on 2026-12-26. Every row count matched; synthetic-flag, orphan-key, claim-rule, and cross-table consistency checks all returned zero failures. The [live validation record](docs/VALIDATION_RECORD.md) lists the observed results and limits. The eight analytical queries executed successfully against Snowflake and every returned row matched an independent recomputation from the raw CSVs; the recomputation is now reproducible through [`analysis/verify_analytics.py`](analysis/verify_analytics.py). Both Tableau workbooks are still to do.
 
 ## Roadmap
 
@@ -156,7 +171,7 @@ The full default run is checked separately for output counts and manifest consis
 - [x] Local generator tests
 - [x] Snowflake database, schema, stage, tables, and warehouse created
 - [x] All six CSVs loaded; live structural and relational validation passed
-- [ ] ≥6 documented analytical SQL queries with validation checks
+- [x] Eight documented analytical SQL queries executed; all results independently reconciled
 - [ ] Two Tableau Public dashboards published
 - [ ] Public release with screenshots, validation record, and dashboard links
 

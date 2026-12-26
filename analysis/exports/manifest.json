@@ -1,0 +1,47 @@
+{
+  "source_query_file": "sql/04_analytical_queries.sql",
+  "snapshot_date": "2026-12-26",
+  "synthetic_only": true,
+  "files": {
+    "Q1": {
+      "file": "q1_monthly_utilization_cost.csv",
+      "rows": 24,
+      "sha256": "08bc198ac980178dff900868d3d37cacf0c2a7ae0d0241e1383a16da2ccd0563"
+    },
+    "Q2": {
+      "file": "q2_payer_mix.csv",
+      "rows": 4,
+      "sha256": "e4f918938bde2358b510ceb97667b35680854f9dc1d35c2d26246e65234f1503"
+    },
+    "Q3": {
+      "file": "q3_encounter_type_profile.csv",
+      "rows": 5,
+      "sha256": "98d6eb1e8bcf6a8d248bdc2afa658f237b142ebfa4e19e6c18f7d1f64e9d4346"
+    },
+    "Q4": {
+      "file": "q4_inpatient_los_distribution.csv",
+      "rows": 12,
+      "sha256": "ef287805e34dbb3b57f8dd820db58343a26197a491b5818935c7e2d87318b9b7"
+    },
+    "Q5": {
+      "file": "q5_readmission_by_month.csv",
+      "rows": 24,
+      "sha256": "5beebd75af5a41027a4b144b513056c42d1df22f4e459621869f616fb6409033"
+    },
+    "Q6": {
+      "file": "q6_denial_rate_by_payer.csv",
+      "rows": 4,
+      "sha256": "ad9579166813ff7c97f01f1873179ff3dc1fd5c12c6623a99a0c5b304c853f9d"
+    },
+    "Q7": {
+      "file": "q7_open_ar_aging.csv",
+      "rows": 6,
+      "sha256": "106d1b5ae1cac5def9e90fe1ea7ea01a304133a23dd99f850c7ebd4156e69509"
+    },
+    "Q8": {
+      "file": "q8_denial_reasons_ranked.csv",
+      "rows": 7,
+      "sha256": "2435d9cc21070f4d8b21189c6083e6957d6ad0ff562ec9a663636580a41ba07f"
+    }
+  }
+}

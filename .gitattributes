@@ -1,0 +1,3 @@
+# Preserve exact bytes for frozen Tableau exports so their SHA-256 manifest
+# remains valid on Windows checkouts where core.autocrlf=true.
+analysis/exports/*.csv -text

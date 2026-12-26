@@ -1,0 +1,13 @@
+length_of_stay_days,inpatient_stays,pct_of_inpatient_stays,cumulative_pct,is_synthetic
+1,405,12.79,12.79,TRUE
+2,592,18.70,31.49,TRUE
+3,599,18.92,50.41,TRUE
+4,442,13.96,64.37,TRUE
+5,362,11.43,75.81,TRUE
+6,258,8.15,83.95,TRUE
+7,173,5.46,89.42,TRUE
+8,112,3.54,92.96,TRUE
+9,75,2.37,95.33,TRUE
+10,69,2.18,97.50,TRUE
+12,41,1.30,98.80,TRUE
+14,38,1.20,100.00,TRUE

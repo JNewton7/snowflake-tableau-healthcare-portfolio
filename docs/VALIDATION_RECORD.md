@@ -61,6 +61,17 @@ The claim-rule checks cover amount relationships and non-negativity, payment-dat
 
 These totals describe the invented dataset only. They are not real healthcare spending, reimbursement, or utilization measures.
 
+## Analytical query validation — 2026-12-26
+
+The eight statements in `sql/04_analytical_queries.sql` executed successfully against Snowflake. Every returned row was then compared with an independent recomputation from the raw CSVs using Python standard-library `csv`, `Decimal`, dates, and grouping logic—not Snowflake and not the generator's internal functions.
+
+- **8/8 queries matched**, including column names, row order, and every displayed value. The frozen outputs and the independent recomputation script are committed under `analysis/`; rerun `python analysis/verify_analytics.py` from the repository root after generating the default raw dataset.
+- **86/86 result rows matched** across the eight result sets (24, 4, 5, 12, 24, 4, 6, and 7 rows).
+- Cross-foot checks agree: monthly and encounter-type allowed totals both equal $31,162,447.46; payer-denial and denial-reason counts both equal 3,284 denied lines and $5,415,697.44 denied billed charges; open aging buckets sum to 2,193 lines and $1,649,418.78 outstanding.
+- The query pack records a 17.65% unadjusted 30-day inpatient readmission rate on 3,020 eligible index discharges after enforcing a complete follow-up window. This differs from earlier exploratory counts that did not apply the complete-follow-up rule.
+
+[`docs/ANALYTICAL_QUERIES.md`](ANALYTICAL_QUERIES.md) documents each metric, definition, observed snapshot, and limit. Matching the raw CSV establishes internal consistency for this frozen synthetic dataset, not real-world validity or performance.
+
 ## Local generator validation
 
 The local `unittest` suite has 12 tests, passing on Python 3.11.9, 3.13.0, and 3.14.7. It covers deterministic reproduction, CSV/manifest checksums, synthetic identifiers, primary-key uniqueness, dimensions, encounter dates/non-overlap, claim relationships and financial/status invariants, locale-independent English date labels, and very small encounter targets.
@@ -71,4 +82,4 @@ The full default local output was also audited: all six SHA-256 hashes matched t
 
 **Established:** the repository's CSV output agrees with its manifest; Snowflake accepted the DDL, six compressed CSV uploads, and six `COPY INTO` loads; stored row counts match; every check listed in the live table above returned zero failures; the warehouse is suspended.
 
-**Not established:** every convention in the data dictionary beyond the predicates checked above—for example, ID prefixes and enumerations such as `sex_at_birth`, `payer_type`, and specialty are generator-test concerns, not exhaustive live SQL checks; the SQL checks were not mutation-tested against deliberately corrupted rows in Snowflake; clinical, actuarial, or real-world validity of the invented patterns; correctness of the not-yet-written analytical query pack or Tableau dashboards; performance at larger scale; behavior after refreshing or changing the seed. A fresh default load is reproducible from the generator, not an ongoing live data feed.
+**Not established:** every convention in the data dictionary beyond the predicates checked above—for example, ID prefixes and enumerations such as `sex_at_birth`, `payer_type`, and specialty are generator-test concerns, not exhaustive live SQL checks; the SQL checks were not mutation-tested against deliberately corrupted rows in Snowflake; clinical, actuarial, or real-world validity of the invented patterns; correctness of the Tableau dashboards; performance at larger scale; behavior after refreshing or changing the seed. A fresh default load is reproducible from the generator, not an ongoing live data feed.

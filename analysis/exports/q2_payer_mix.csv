@@ -1,0 +1,5 @@
+payer_id,payer_name,payer_type,encounter_count,unique_patients,encounter_share_pct,total_allowed_amount,allowed_amount_share_pct,allowed_per_encounter,is_synthetic
+SYN-PAY-001,Synthetic Harbor Commercial,Commercial,6165,1324,30.83,11307269.00,36.28,1834.11,TRUE
+SYN-PAY-004,Synthetic Evergreen Medicare,Medicare,5151,1101,25.76,7375541.07,23.67,1431.87,TRUE
+SYN-PAY-002,Synthetic Summit Employer Plan,Commercial,4383,948,21.92,7659001.84,24.58,1747.43,TRUE
+SYN-PAY-003,Synthetic Northwood Medicaid,Medicaid,4301,907,21.51,4820635.55,15.47,1120.82,TRUE

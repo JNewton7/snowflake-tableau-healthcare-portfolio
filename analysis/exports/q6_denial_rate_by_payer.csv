@@ -1,0 +1,5 @@
+payer_id,payer_name,payer_type,claim_lines,denied_lines,denial_rate_pct,total_billed_amount,denied_billed_amount,share_of_denied_lines_pct,avg_denied_billed_per_line,is_synthetic
+SYN-PAY-003,Synthetic Northwood Medicaid,Medicaid,8984,999,11.12,14450629.55,1597490.35,30.42,1599.09,TRUE
+SYN-PAY-004,Synthetic Evergreen Medicare,Medicare,10610,845,7.96,17139379.03,1365470.85,25.73,1615.94,TRUE
+SYN-PAY-002,Synthetic Summit Employer Plan,Commercial,9199,705,7.66,14924191.51,1358144.48,21.47,1926.45,TRUE
+SYN-PAY-001,Synthetic Harbor Commercial,Commercial,12685,735,5.79,19667999.04,1094591.76,22.38,1489.24,TRUE
