@@ -1,5 +1,6 @@
--- Portfolio warehouse bootstrap (draft; run with an appropriately privileged role).
+-- Portfolio warehouse bootstrap (run with an appropriately privileged role).
 -- Creates one isolated database/schema and a cost-controlled X-Small warehouse.
+-- Executed successfully against the portfolio Snowflake account on 2026-12-26.
 
 CREATE DATABASE IF NOT EXISTS PORTFOLIO_DB;
 CREATE SCHEMA IF NOT EXISTS PORTFOLIO_DB.HEALTH_ANALYTICS;

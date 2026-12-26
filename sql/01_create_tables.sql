@@ -1,5 +1,5 @@
--- Draft Snowflake DDL for the synthetic portfolio model.
--- Run after 00_setup.sql. Not yet executed against a live Snowflake account.
+-- Snowflake DDL for the synthetic portfolio model.
+-- Run after 00_setup.sql. Executed successfully on 2026-12-26.
 
 USE WAREHOUSE PORTFOLIO_WH;
 USE DATABASE PORTFOLIO_DB;

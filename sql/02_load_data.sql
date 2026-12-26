@@ -1,8 +1,10 @@
--- Draft COPY statements. They expect the default generator's CSV headers.
+-- COPY statements for the default generator's CSV headers.
 -- Upload each CSV to its table-named stage subfolder before running, e.g.
 --   @PORTFOLIO_DB.HEALTH_ANALYTICS.CSV_STAGE/dim_payer/dim_payer.csv
 -- The stage file format parses headers and matches columns case-insensitively.
--- Run after 00_setup.sql and 01_create_tables.sql. Not yet live-tested.
+-- Run after 00_setup.sql and 01_create_tables.sql.
+-- Executed successfully against the portfolio Snowflake account on 2026-12-26;
+-- all six files returned LOADED with zero errors and exact row counts.
 
 USE WAREHOUSE PORTFOLIO_WH;
 USE DATABASE PORTFOLIO_DB;

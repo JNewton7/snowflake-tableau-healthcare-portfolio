@@ -2,7 +2,7 @@
 
 An independent portfolio project turning a **fictional healthcare claims and utilization dataset** into a governed star schema, reusable analytical SQL, and two Tableau Public dashboards.
 
-> **Status: in development.** The deterministic data generator and local tests are working. The Snowflake scripts are drafts and have not yet been executed against a live account. Snowflake loading, the analytical query pack, and the Tableau dashboards are still to do.
+> **Status: in development — Snowflake live and validated.** The deterministic generator and local tests are working. On 2026-12-26 the portfolio schema was created in Snowflake, all six tables loaded, and the structural and relational validation checks passed. The analytical query pack and Tableau dashboards are still to do.
 
 ## Synthetic-data notice
 
@@ -110,7 +110,8 @@ Generated files are ignored by Git because they are reproducible from the pinned
 .
 ├── README.md
 ├── docs/
-│   └── DATA_DICTIONARY.md
+│   ├── DATA_DICTIONARY.md
+│   └── VALIDATION_RECORD.md
 ├── generator/
 │   ├── __init__.py
 │   └── generate_data.py
@@ -123,9 +124,9 @@ Generated files are ignored by Git because they are reproducible from the pinned
     └── test_generate_data.py
 ```
 
-## Snowflake workflow (draft)
+## Snowflake workflow
 
-These scripts target a Snowflake trial account with a role that can create a database, schema, warehouse, stage, and tables. They are **drafts pending a live run**.
+These scripts were executed successfully against the portfolio Snowflake trial account on 2026-12-26. They require a role that can create a database, schema, warehouse, stage, and tables.
 
 1. Run `sql/00_setup.sql` to create `PORTFOLIO_DB`, schema `HEALTH_ANALYTICS`, and an X-Small warehouse that auto-suspends.
 2. Run `sql/01_create_tables.sql` to create the CSV format, internal stage, and six tables.
@@ -133,7 +134,7 @@ These scripts target a Snowflake trial account with a role that can create a dat
 4. Run `sql/02_load_data.sql` to `COPY INTO` each table by matching CSV headers. Columns that are blank in CSV are treated as `NULL`.
 5. Run `sql/03_validation.sql` and compare with `data/raw/manifest.json`.
 
-The warehouse is configured to suspend after 60 seconds idle. Drop or suspend objects when finished; a trial has limited credits and time.
+The X-Small warehouse is configured to auto-suspend after 60 seconds idle. It was explicitly suspended after the live validation run. Drop or suspend objects when finished; a trial has limited credits and time.
 
 ## Validation
 
@@ -147,14 +148,14 @@ The local `unittest` suite checks a smaller deterministic dataset for:
 - monetary invariants and status rules for `Paid`, `Open`, and `Denied` lines;
 - CSV headers, manifest row counts, SHA-256 checksums, and repeatable file bytes.
 
-The full default run is checked separately for output counts and manifest consistency. The Snowflake DDL, loading, and validation SQL have not yet been executed against a live Snowflake account; neither Tableau workbook exists yet.
+The full default run is checked separately for output counts and manifest consistency. The Snowflake bootstrap, DDL, six-table load, and expanded validation SQL were executed live on 2026-12-26. Every row count matched; synthetic-flag, orphan-key, claim-rule, and cross-table consistency checks all returned zero failures. The [live validation record](docs/VALIDATION_RECORD.md) lists the observed results and limits. The analytical query pack and both Tableau workbooks are still to do.
 
 ## Roadmap
 
 - [x] Deterministic synthetic-data generator
 - [x] Local generator tests
-- [x] Initial Snowflake DDL, loading, and validation SQL drafted
-- [ ] Snowflake database created and CSVs loaded successfully
+- [x] Snowflake database, schema, stage, tables, and warehouse created
+- [x] All six CSVs loaded; live structural and relational validation passed
 - [ ] ≥6 documented analytical SQL queries with validation checks
 - [ ] Two Tableau Public dashboards published
 - [ ] Public release with screenshots, validation record, and dashboard links

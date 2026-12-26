@@ -1,0 +1,70 @@
+# Validation Record
+
+## Live Snowflake run — 2026-12-26
+
+The default dataset (generator version 1.0.0, schema version 1.0.0, seed `20261226`) was loaded into a Snowflake trial account. The run used the CSV files in `data/raw/` with their SHA-256 checksums recorded in `data/raw/manifest.json`.
+
+### Result
+
+**All six files loaded successfully with zero errors, and all live validation checks returned zero failures.**
+
+Snowflake reported server version `10.44.109`. The `PORTFOLIO_DB.HEALTH_ANALYTICS` schema contains the six tables below. The X-Small `PORTFOLIO_WH` warehouse was created with `AUTO_SUSPEND = 60`, `AUTO_RESUME = TRUE`, and `INITIALLY_SUSPENDED = TRUE`; after validation it was explicitly suspended. Live warehouse metadata confirmed `SUSPENDED`, `X-Small`, auto-suspend 60, auto-resume enabled.
+
+### Loaded row counts
+
+| Table | CSV rows / Snowflake rows | COPY status | Errors |
+|---|---:|---|---:|
+| `DIM_DATE` | 731 | `LOADED` | 0 |
+| `DIM_PAYER` | 4 | `LOADED` | 0 |
+| `DIM_PROVIDER` | 150 | `LOADED` | 0 |
+| `DIM_PATIENT` | 5,000 | `LOADED` | 0 |
+| `FACT_ENCOUNTER` | 20,000 | `LOADED` | 0 |
+| `FACT_CLAIM` | 41,478 | `LOADED` | 0 |
+
+Each `COPY INTO` reported `rows_parsed = rows_loaded`, `errors_seen = 0`, and `first_error = NULL`. The load matched CSV headers case-insensitively; blank CSV fields became SQL `NULL`.
+
+### Live SQL checks (`sql/03_validation.sql`)
+
+| Check | Rows checked / scope | Observed failures |
+|---|---|---:|
+| Row counts vs. default manifest | 6 tables | 0 variances / 0 row-count differences |
+| Every row flagged synthetic | 6 tables | 0 non-synthetic rows |
+| Orphan keys | Encounter → patient/provider/payer; claim → encounter/patient/provider/payer (7 relationships) | 0 orphans |
+| Paid claim rule | 36,001 lines | 0 |
+| Open claim rule | 2,193 lines | 0 |
+| Denied claim rule | 3,284 lines | 0 |
+| Other non-denied claim rules | All non-denied lines | 0 |
+| Encounter dates and length-of-stay arithmetic | 20,000 rows | 0 |
+| Claim-to-encounter inherited fields and service date | 41,478 lines | 0 mismatches |
+| Encounter payer vs. patient primary payer | 20,000 rows | 0 mismatches |
+
+The claim-rule checks cover amount relationships, payment-date bounds, aging arithmetic against the 2026-01-31 snapshot, denial flags and reasons, and nullability.
+
+### Independent live aggregates
+
+| Measure | Observed |
+|---|---:|
+| Paid claim lines | 36,001 |
+| Open claim lines | 2,193 |
+| Denied claim lines | 3,284 |
+| Total billed amount | $66,182,199.13 |
+| Total allowed amount | $31,162,447.46 |
+| Total paid amount | $29,513,028.68 |
+| Total outstanding amount | $1,649,418.78 |
+| Patients with at least one encounter | 4,280 |
+| Providers used | 150 |
+| First encounter start / last encounter end | 2024-01-01 / 2025-12-31 |
+
+These totals describe the invented dataset only. They are not real healthcare spending, reimbursement, or utilization measures.
+
+## Local generator validation
+
+The local `unittest` suite has 12 tests, passing on Python 3.11.9, 3.13.0, and 3.14.7. It covers deterministic reproduction, CSV/manifest checksums, synthetic identifiers, primary-key uniqueness, dimensions, encounter dates/non-overlap, claim relationships and financial/status invariants, locale-independent English date labels, and very small encounter targets.
+
+The full default local output was also audited: all six SHA-256 hashes matched the manifest, all primary keys were unique, referential and date rules passed, and regenerating on Python 3.11 produced byte-identical CSV files.
+
+## What this does and does not establish
+
+**Established:** the repository's CSV output agrees with its manifest; Snowflake accepted the DDL, six compressed CSV uploads, and six `COPY INTO` loads; stored row counts match; declared structural and relational invariants hold on the stored data; the warehouse is suspended.
+
+**Not established:** clinical, actuarial, or real-world validity of the invented patterns; correctness of the not-yet-written analytical query pack or Tableau dashboards; performance at larger scale; behavior after refreshing or changing the seed. A fresh default load is reproducible from the generator, not an ongoing live data feed.
