@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local output and secrets
+data/
+.env
+.env.*
+*.log
+
+# Test artifacts
+tests/_test_output/
+tests/tmp*/

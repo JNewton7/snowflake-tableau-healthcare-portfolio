@@ -1,0 +1,162 @@
+# Snowflake + Tableau Healthcare Analytics Portfolio
+
+An independent portfolio project turning a **fictional healthcare claims and utilization dataset** into a governed star schema, reusable analytical SQL, and two Tableau Public dashboards.
+
+> **Status: in development.** The deterministic data generator and local tests are working. The Snowflake scripts are drafts and have not yet been executed against a live account. Snowflake loading, the analytical query pack, and the Tableau dashboards are still to do.
+
+## Synthetic-data notice
+
+**Every record in this project is fictional and produced by code in this repository.** No real patients, enrollees, providers, payers, claims, or protected health information were used. This dataset is not a sample, extract, or transformation of any real dataset.
+
+- Patient, provider, and payer keys start with `SYN-`; procedure codes are synthetic labels.
+- Payer and practice names start with `Synthetic`.
+- Every table has an `is_synthetic` column, set to `TRUE` for every row.
+- The data contains no names, addresses, contact details, medical-record numbers, or real provider identifiers.
+- Built-in patterns are illustrative design choices, **not real-world rates, prices, clinical findings, or benchmarks**. Do not use this dataset for clinical, insurance, actuarial, reimbursement, or financial decisions.
+
+## What the project will demonstrate
+
+1. A repeatable synthetic-data workflow with relational integrity checks.
+2. Dimensional modeling and data loading in Snowflake.
+3. Analytical SQL using CTEs and window functions for utilization, cost, readmissions, and revenue integrity.
+4. Two Tableau Public dashboards: **Utilization & Cost** and **Revenue Integrity**.
+5. A clear validation record explaining what was checked and what was not.
+
+## Dataset at a glance
+
+The default run is deterministic: seed `20261226` produces the same files every time.
+
+| Table | Grain | Default rows |
+|---|---|---:|
+| `dim_patient` | One fictional enrollee | 5,000 |
+| `dim_provider` | One fictional provider and specialty | 150 |
+| `dim_payer` | One fictional payer | 4 |
+| `dim_date` | One calendar day | 731 |
+| `fact_encounter` | One encounter | 20,000 |
+| `fact_claim` | One claim line | 41,478 |
+
+- **Observation window:** 2024-01-01 through 2025-12-31.
+- **Claim snapshot date:** 2026-01-31.
+- **Default parameters:** 5,000 patients, 150 providers, 20,000 encounters.
+
+Generated row counts are recorded in `data/raw/manifest.json`, along with a SHA-256 checksum for each CSV.
+
+The generator uses only the Python standard library: there are no package installations and no external data inputs.
+
+## Model
+
+```mermaid
+erDiagram
+    DIM_PAYER ||--o{ DIM_PATIENT : "primary coverage for"
+    DIM_PATIENT ||--o{ FACT_ENCOUNTER : has
+    DIM_PROVIDER ||--o{ FACT_ENCOUNTER : attends
+    DIM_PAYER ||--o{ FACT_ENCOUNTER : covers
+    DIM_DATE ||--o{ FACT_ENCOUNTER : "start date"
+    FACT_ENCOUNTER ||--o{ FACT_CLAIM : "billed through"
+    DIM_PATIENT ||--o{ FACT_CLAIM : "claim belongs to"
+    DIM_PROVIDER ||--o{ FACT_CLAIM : "claim attributed to"
+    DIM_PAYER ||--o{ FACT_CLAIM : "claim sent to"
+    DIM_DATE ||--o{ FACT_CLAIM : "service date"
+```
+
+`fact_claim` carries denormalized patient, provider, and payer keys from its encounter so each line can be analyzed directly. Supported encounters are `Outpatient`, `Telehealth`, `Emergency`, `Observation`, and `Inpatient`.
+
+### Definitions that matter
+
+| Concept | Definition used in this dataset |
+|---|---|
+| Encounter | One `fact_encounter` row. `length_of_stay_days = encounter_end_date - encounter_start_date`; outpatient, emergency, and telehealth encounters are same-day. Inpatient stays have a positive length of stay. |
+| Claim line | One `fact_claim` row. In this frozen extract, a line's `service_date` equals its encounter's end date. |
+| Billed amount | Fictional gross charge for a line. Inpatient room-and-board lines scale with length of stay. |
+| Allowed amount | Fictional covered amount for a non-denied line. Zero on a denied line. |
+| Paid amount | Total assumed paid to date: equal to allowed for a `Paid` line; zero for `Open` or `Denied`. |
+| Patient responsibility | Fictional cost-sharing component of allowed for a non-denied line. It is not a separate cash-receipts ledger. |
+| Outstanding amount | `allowed_amount - paid_amount`; positive only for `Open` lines. |
+| Claim status | `Paid` (allowed = paid), `Open` (unpaid allowed balance), or `Denied` (no allowed amount; billed amount retained). |
+| Aging days | Snapshot date minus submission date, populated only for `Open` lines; otherwise null. |
+| 30-day readmission | For an inpatient discharge, a later **inpatient** encounter for the same patient starting 1–30 days after that discharge. This is a deliberately simple all-cause, inpatient-only, synthetic measure; it is not a clinical or regulatory specification. |
+
+The generator deliberately creates variation across payers, service categories, claim statuses, and time so the analysis has usable structure. For example, a share of eligible inpatient discharges receives a later readmission, and some older claims remain open at the snapshot. These patterns are invented for practice and should not be interpreted as observed healthcare behavior.
+
+The full field list and accepted values are in [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
+
+## Quick start
+
+Run these commands from the repository root with Python 3.11 or newer.
+
+```bash
+# Regenerate the full default dataset into data/raw/
+python -m generator.generate_data --output-dir data/raw
+
+# Run the test suite
+python -m unittest discover -s tests -v
+```
+
+On Windows, use `py -3.14 -m ...` or `python -m ...` if `python` is on PATH. The generator was tested with Python 3.11, 3.13, and 3.14.
+
+Example with smaller parameters:
+
+```bash
+python -m generator.generate_data --output-dir data/demo --seed 7 --patients 250 --providers 36 --encounters 750
+```
+
+`--providers` must be at least 12 so every required specialty is represented. `--encounters` is the final encounter-row count; the generator adds some readmission encounters and removes an equal number of unprotected baseline records. Changing the seed, row counts, or any generator logic changes the output. Do not regenerate over a frozen snapshot once analysis results are published.
+
+Generated files are ignored by Git because they are reproducible from the pinned generator and seed. Re-running the generator overwrites files in the chosen output directory.
+
+## Repository layout
+
+```text
+.
+├── README.md
+├── docs/
+│   └── DATA_DICTIONARY.md
+├── generator/
+│   ├── __init__.py
+│   └── generate_data.py
+├── sql/
+│   ├── 00_setup.sql
+│   ├── 01_create_tables.sql
+│   ├── 02_load_data.sql
+│   └── 03_validation.sql
+└── tests/
+    └── test_generate_data.py
+```
+
+## Snowflake workflow (draft)
+
+These scripts target a Snowflake trial account with a role that can create a database, schema, warehouse, stage, and tables. They are **drafts pending a live run**.
+
+1. Run `sql/00_setup.sql` to create `PORTFOLIO_DB`, schema `HEALTH_ANALYTICS`, and an X-Small warehouse that auto-suspends.
+2. Run `sql/01_create_tables.sql` to create the CSV format, internal stage, and six tables.
+3. Generate the CSVs locally. In Snowsight, upload each file to its table-named stage subfolder: `@PORTFOLIO_DB.HEALTH_ANALYTICS.CSV_STAGE/<table>/` (for example, `.../dim_payer/dim_payer.csv`).
+4. Run `sql/02_load_data.sql` to `COPY INTO` each table by matching CSV headers. Columns that are blank in CSV are treated as `NULL`.
+5. Run `sql/03_validation.sql` and compare with `data/raw/manifest.json`.
+
+The warehouse is configured to suspend after 60 seconds idle. Drop or suspend objects when finished; a trial has limited credits and time.
+
+## Validation
+
+The local `unittest` suite checks a smaller deterministic dataset for:
+
+- exact requested dimension and encounter counts, primary-key uniqueness, and complete date coverage;
+- same-seed reproducibility and different-seed variation;
+- synthetic identifiers, columns, and flags;
+- encounter date bounds, length-of-stay rules, provider/payer keys, and non-overlapping patient encounters;
+- claim-to-encounter key inheritance, submission timing, and service-date alignment;
+- monetary invariants and status rules for `Paid`, `Open`, and `Denied` lines;
+- CSV headers, manifest row counts, SHA-256 checksums, and repeatable file bytes.
+
+The full default run is checked separately for output counts and manifest consistency. The Snowflake DDL, loading, and validation SQL have not yet been executed against a live Snowflake account; neither Tableau workbook exists yet.
+
+## Roadmap
+
+- [x] Deterministic synthetic-data generator
+- [x] Local generator tests
+- [x] Initial Snowflake DDL, loading, and validation SQL drafted
+- [ ] Snowflake database created and CSVs loaded successfully
+- [ ] ≥6 documented analytical SQL queries with validation checks
+- [ ] Two Tableau Public dashboards published
+- [ ] Public release with screenshots, validation record, and dashboard links
+
+The project is intentionally small: two polished dashboards and a well-documented model take priority over extra scope.
