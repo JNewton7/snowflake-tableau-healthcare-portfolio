@@ -241,9 +241,10 @@ ORDER BY band_order;
 
 -- Q13. Encounter concentration by patient utilization decile.
 -- Grain: one decile of 500 enrollees, ranked by encounter count descending with
--- patient_id as the deterministic tie-breaker. Decile 1 is the highest-utilizing
--- 10% of all enrollees. Zero-use patients occupy the bottom decile, not a hidden
--- filter. Percentages use all 20,000 encounters and all 5,000 enrollees.
+-- patient_id ascending as the deterministic tie-breaker. Decile 1 is the
+-- highest-utilizing 10% of all enrollees. Zero-use patients remain in the data
+-- and span the bottom two deciles (220 in decile 9, 500 in bottom decile).
+-- Percentages use all 20,000 encounters and all 5,000 enrollees.
 WITH patient_encounters AS (
     SELECT
         P.patient_id,

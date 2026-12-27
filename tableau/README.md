@@ -60,7 +60,7 @@ Tableau Desktop Public Edition connects to files, so the frozen CSV extracts are
 ## Dashboard 3 — Admissions & Readmissions
 
 **Title:** SYNTHETIC DATA | Admissions & Readmissions
-**Subtitle:** Fictional inpatient stays, 2024–2025 · unadjusted inpatient-only readmissions among eligible index discharges; not a benchmark
+**Subtitle:** Fictional inpatient stays · monthly charts Jan 2024–Nov 2025 (23 complete months) · unadjusted inpatient-only readmissions; not a benchmark
 **Published:** [Admissions & Readmissions on Tableau Public](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATAAdmissionsReadmissions)
 
 This dashboard was added in Phase 2 to show the operational richness of the encounter table beyond financial measures.
@@ -89,7 +89,7 @@ This dashboard was added in Phase 2 to show the operational richness of the enco
 | Patients with 10+ encounters | 447 | Q12 bands `10-19` (413) + `20+` (34); 8.94% of all enrollees |
 | Top 10% share of encounters | 32.20% | `q13.pct_of_encounters` for decile 1 (top 500 enrollees) |
 
-**Published views:** encounters by provider specialty (Q14, sorted descending), patients by encounter-count band (Q12, band order 0 → 20+), and encounter share by patient utilization decile (Q13, decile 1 highest → bottom 10%). All 5,000 enrollees are included; the 720 zero-use enrollees stay in the denominator and in the bottom decile. All 150 providers had at least one encounter. These are descriptive synthetic patterns, not patient risk, provider efficiency, or causal findings.
+**Published views:** encounters by provider specialty (Q14, sorted descending), patients by encounter-count band (Q12, band order 0 → 20+), and encounter share by patient utilization decile (Q13, decile 1 highest → bottom 10%). All 5,000 enrollees are included; the 720 zero-use enrollees stay in the denominator and span the bottom two deciles (220 in Decile 9, 500 in Bottom 10%). All 150 providers had at least one encounter. These are descriptive synthetic patterns, not patient risk, provider efficiency, or causal findings.
 
 ## Authoring and publication checklist
 
@@ -100,7 +100,7 @@ This dashboard was added in Phase 2 to show the operational richness of the enco
 - [x] Do not plot the partial Q5 December 2025 point. Q5 is not a trend sheet in the published workbook; the readmission KPI uses the complete-follow-up overall result (533 / 3,020 = 17.65%).
 - [x] Check dashboard size/readability in a fresh view and inspect the rendered values against the export values.
 - [x] Save the packaged workbook, add screenshots under `docs/images/`, and update the top-level README with dashboard links.
-- [x] Publish to Tableau Public; keep GitHub private until the final repository checks are complete.
-- [x] Expanded scope: added six validated queries, four new extracts per dashboard pair, four new worksheets, two new dashboards, updated screenshots and publication checks.
+- [x] Publish to Tableau Public after final checks; complete repository checks before public release.
+- [x] Expanded scope: added six validated queries, six new extracts (three per new dashboard), eight new worksheets, two new dashboards, updated screenshots and publication checks.
 
 See [`docs/ANALYTICAL_QUERIES.md`](../docs/ANALYTICAL_QUERIES.md) for Q1–Q8 metric definitions, [`docs/EXPANDED_ANALYTICS.md`](../docs/EXPANDED_ANALYTICS.md) for Q9–Q14, and [`analysis/README.md`](../analysis/README.md) for CSV field notes. The workbook contains **14 datasources, 16 worksheets, four dashboards, and 20 windows** in its final expanded form.
