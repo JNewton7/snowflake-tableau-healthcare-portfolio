@@ -1,0 +1,5 @@
+discharge_disposition,inpatient_discharges,share_of_inpatient_discharges_pct,avg_length_of_stay_days,eligible_index_discharges,readmissions_30d,readmission_rate_pct,is_synthetic
+Home,2050,64.75,4.14,1952,348,17.83,TRUE
+Home with home health,592,18.70,4.16,563,103,18.29,TRUE
+Skilled nursing facility,359,11.34,3.87,345,57,16.52,TRUE
+Inpatient rehabilitation,165,5.21,4.10,160,25,15.63,TRUE

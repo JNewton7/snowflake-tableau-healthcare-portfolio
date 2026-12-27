@@ -1,4 +1,4 @@
-"""Recompute all eight analytics result sets from raw CSVs and check frozen exports."""
+"""Recompute all 14 analytics result sets from raw CSVs and check frozen exports."""
 
 from __future__ import annotations
 
@@ -24,6 +24,8 @@ def R(value, places):
 encounters = read("fact_encounter")
 claims = read("fact_claim")
 payers = {r["payer_id"]: r for r in read("dim_payer")}
+patients = read("dim_patient")
+providers = {r["provider_id"]: r for r in read("dim_provider")}
 
 enc_allowed = defaultdict(Decimal)
 for c in claims:
@@ -40,6 +42,12 @@ EXPORT_FILES = {
     "Q6": "q6_denial_rate_by_payer.csv",
     "Q7": "q7_open_ar_aging.csv",
     "Q8": "q8_denial_reasons_ranked.csv",
+    "Q9": "q9_monthly_readmission_trend.csv",
+    "Q10": "q10_admission_source_profile.csv",
+    "Q11": "q11_discharge_disposition_profile.csv",
+    "Q12": "q12_patient_encounter_bands.csv",
+    "Q13": "q13_patient_utilization_deciles.csv",
+    "Q14": "q14_provider_specialty_profile.csv",
 }
 actual_sets = {}
 for qid, filename in EXPORT_FILES.items():
@@ -261,7 +269,168 @@ for rank, (reason, b) in enumerate(ordered, 1):
     })
 compare("Q8", q8)
 
-print("ALL 8 FROZEN EXPORTS MATCH INDEPENDENT RAW-CSV RECOMPUTATION")
+# Q9-Q14 expanded pack. The readmission definition is shared: next Inpatient stay
+# for the same patient starting 1-30 days after an eligible index discharge.
+def readmitted_next(rows, i):
+    if i + 1 >= len(rows):
+        return False
+    discharge = date.fromisoformat(rows[i]["encounter_end_date"])
+    next_start = date.fromisoformat(rows[i + 1]["encounter_start_date"])
+    return 1 <= (next_start - discharge).days <= 30
+
+
+# Q9 Monthly inpatient index discharges and readmission rate, complete months only.
+q9_monthly = defaultdict(lambda: [0, 0])
+for rows in stays.values():
+    for i, e in enumerate(rows):
+        discharge = date.fromisoformat(e["encounter_end_date"])
+        if discharge > cutoff or discharge >= date(2025, 12, 1):
+            continue
+        month = discharge.isoformat()[:7] + "-01"
+        q9_monthly[month][0] += 1
+        q9_monthly[month][1] += int(readmitted_next(rows, i))
+q9 = []
+for m in sorted(q9_monthly):
+    index, readmit = q9_monthly[m]
+    q9.append({
+        "discharge_month": m,
+        "index_discharges": index,
+        "readmissions_30d": readmit,
+        "readmission_rate_pct": R(D(100) * D(readmit) / D(index), 2),
+    })
+compare("Q9", q9)
+
+# Q10 Admission-source profile and readmission rate by source.
+source_totals = defaultdict(lambda: {"n": 0, "los": 0, "eligible": 0, "readmit": 0})
+for rows in stays.values():
+    for i, e in enumerate(rows):
+        b = source_totals[e["admission_source"]]
+        b["n"] += 1
+        b["los"] += int(e["length_of_stay_days"])
+        if date.fromisoformat(e["encounter_end_date"]) <= cutoff:
+            b["eligible"] += 1
+            b["readmit"] += int(readmitted_next(rows, i))
+total_inpatient = sum(b["n"] for b in source_totals.values())
+q10 = []
+for source, b in sorted(source_totals.items(), key=lambda kv: (-kv[1]["n"], kv[0])):
+    q10.append({
+        "admission_source": source,
+        "inpatient_admissions": b["n"],
+        "share_of_inpatient_admissions_pct": R(D(100) * D(b["n"]) / D(total_inpatient), 2),
+        "avg_length_of_stay_days": R(D(b["los"]) / D(b["n"]), 2),
+        "eligible_index_discharges": b["eligible"],
+        "readmissions_30d": b["readmit"],
+        "readmission_rate_pct": R(D(100) * D(b["readmit"]) / D(b["eligible"]), 2),
+    })
+compare("Q10", q10)
+
+# Q11 Discharge-disposition profile and readmission rate by disposition.
+disposition_totals = defaultdict(lambda: {"n": 0, "los": 0, "eligible": 0, "readmit": 0})
+for rows in stays.values():
+    for i, e in enumerate(rows):
+        b = disposition_totals[e["discharge_disposition"]]
+        b["n"] += 1
+        b["los"] += int(e["length_of_stay_days"])
+        if date.fromisoformat(e["encounter_end_date"]) <= cutoff:
+            b["eligible"] += 1
+            b["readmit"] += int(readmitted_next(rows, i))
+total_discharges = sum(b["n"] for b in disposition_totals.values())
+q11 = []
+for disposition, b in sorted(disposition_totals.items(), key=lambda kv: (-kv[1]["n"], kv[0])):
+    q11.append({
+        "discharge_disposition": disposition,
+        "inpatient_discharges": b["n"],
+        "share_of_inpatient_discharges_pct": R(D(100) * D(b["n"]) / D(total_discharges), 2),
+        "avg_length_of_stay_days": R(D(b["los"]) / D(b["n"]), 2),
+        "eligible_index_discharges": b["eligible"],
+        "readmissions_30d": b["readmit"],
+        "readmission_rate_pct": R(D(100) * D(b["readmit"]) / D(b["eligible"]), 2),
+    })
+compare("Q11", q11)
+
+# Q12 Patients and encounters by encounter-count band (all 5,000 enrollees).
+encounter_counts = defaultdict(int)
+for e in encounters:
+    encounter_counts[e["patient_id"]] += 1
+band_defs = [
+    (1, "0", lambda n: n == 0),
+    (2, "1", lambda n: n == 1),
+    (3, "2", lambda n: n == 2),
+    (4, "3-4", lambda n: 3 <= n <= 4),
+    (5, "5-9", lambda n: 5 <= n <= 9),
+    (6, "10-19", lambda n: 10 <= n <= 19),
+    (7, "20+", lambda n: n >= 20),
+]
+q12 = []
+for order, label, predicate in band_defs:
+    ns = [encounter_counts[p["patient_id"]] for p in patients if predicate(encounter_counts[p["patient_id"]])]
+    n_patients = len(ns)
+    n_encounters = sum(ns)
+    q12.append({
+        "band_order": order,
+        "encounter_band": label,
+        "patients": n_patients,
+        "pct_of_enrolled_patients": R(D(100) * D(n_patients) / D(len(patients)), 2),
+        "encounters": n_encounters,
+        "pct_of_encounters": R(D(100) * D(n_encounters) / D(len(encounters)), 2),
+        "avg_encounters_per_patient": R(D(n_encounters) / D(n_patients), 2) if n_patients else None,
+    })
+compare("Q12", q12)
+
+# Q13 Encounter concentration by patient utilization decile.
+ordered_patients = sorted(
+    ({"patient_id": p["patient_id"], "count": encounter_counts[p["patient_id"]]} for p in patients),
+    key=lambda r: (-r["count"], r["patient_id"]),
+)
+deciles = defaultdict(lambda: {"n": 0, "enc": 0, "counts": []})
+for i, p in enumerate(ordered_patients):
+    decile = (i * 10 // len(ordered_patients)) + 1
+    b = deciles[decile]
+    b["n"] += 1
+    b["enc"] += p["count"]
+    b["counts"].append(p["count"])
+q13 = []
+for decile in sorted(deciles):
+    b = deciles[decile]
+    label = "Top 10%" if decile == 1 else "Bottom 10%" if decile == 10 else f"Decile {decile}"
+    q13.append({
+        "decile_rank": decile,
+        "patient_decile": label,
+        "patients": b["n"],
+        "min_encounters": min(b["counts"]),
+        "max_encounters": max(b["counts"]),
+        "encounters": b["enc"],
+        "pct_of_enrolled_patients": R(D(100) * D(b["n"]) / D(len(patients)), 2),
+        "pct_of_encounters": R(D(100) * D(b["enc"]) / D(len(encounters)), 2),
+    })
+compare("Q13", q13)
+
+# Q14 Provider specialty profile: providers, encounters, and patient reach.
+spec = {}
+for p in providers.values():
+    b = spec.setdefault(p["specialty"], {"providers": 0, "enc": 0, "patients": set(), "active": set()})
+    b["providers"] += 1
+for e in encounters:
+    specialty = providers[e["provider_id"]]["specialty"]
+    b = spec[specialty]
+    b["enc"] += 1
+    b["patients"].add(e["patient_id"])
+    b["active"].add(e["provider_id"])
+q14 = []
+for specialty, b in sorted(spec.items(), key=lambda kv: (-kv[1]["enc"], kv[0])):
+    q14.append({
+        "specialty": specialty,
+        "providers": b["providers"],
+        "active_providers": len(b["active"]),
+        "encounters": b["enc"],
+        "unique_patients": len(b["patients"]),
+        "share_of_encounters_pct": R(D(100) * D(b["enc"]) / D(len(encounters)), 2),
+        "avg_encounters_per_provider": R(D(b["enc"]) / D(b["providers"]), 1),
+        "avg_encounters_per_patient": R(D(b["enc"]) / D(len(b["patients"])), 2),
+    })
+compare("Q14", q14)
+
+print("ALL 14 FROZEN EXPORTS MATCH INDEPENDENT RAW-CSV RECOMPUTATION")
 print("total_allowed_all_encounters=", total_allowed)
 print("total_open_outstanding=", total_open)
 print("total_denied_lines=", total_denied, "total_denied_billed=", total_denied_billed)

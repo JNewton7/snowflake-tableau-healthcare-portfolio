@@ -1,6 +1,8 @@
 # Analytical Query Pack
 
-The eight queries in [`sql/04_analytical_queries.sql`](../sql/04_analytical_queries.sql) turn the synthetic star schema into dashboard-ready measures. All eight executed successfully against Snowflake on 2026-12-26. Each result was also independently recomputed from the raw CSV files with Python `Decimal` arithmetic and matched the SQL result row for row.
+The eight core queries in [`sql/04_analytical_queries.sql`](../sql/04_analytical_queries.sql) turn the synthetic star schema into dashboard-ready financial and utilization measures. All eight executed successfully against Snowflake on 2026-12-26. Each result was also independently recomputed from the raw CSV files with Python `Decimal` arithmetic and matched the SQL result row for row.
+
+The expanded Phase 2 pack adds six operational and population queries in [`sql/05_expanded_analytics.sql`](../sql/05_expanded_analytics.sql) for admissions/readmissions and patient/provider utilization. Those are documented in [EXPANDED_ANALYTICS.md](EXPANDED_ANALYTICS.md); the repository now contains **14 verified analytical queries** in total.
 
 These are properties of an invented dataset. They are not estimates of real healthcare utilization, cost, reimbursement, or denial behavior.
 
@@ -141,4 +143,4 @@ The line-weighted rate differs from a dollar-weighted view. Denied billed charge
 
 **Result:** 8/8 queries matched, 86 total result rows across Q1–Q8 (24 + 4 + 5 + 12 + 24 + 4 + 6 + 7). Cross-foot checks also agree: total allowed across Q1/Q3 equals $31,162,447.46; denied lines and denied billed charges across Q6/Q8 equal 3,284 and $5,415,697.44; Q7 buckets sum to 2,193 lines and $1,649,418.78 outstanding. These checks establish internal consistency for this frozen synthetic snapshot, not real-world validity.
 
-The frozen query outputs are committed under [`analysis/exports/`](../analysis/exports/), with checksums in its manifest. The independent check is reproducible without Snowflake: after generating the default raw dataset, run `python analysis/verify_analytics.py` from the repository root.
+The frozen query outputs are committed under [`analysis/exports/`](../analysis/exports/), with checksums in its manifest. The independent check is reproducible without Snowflake: after generating the default raw dataset, run `python analysis/verify_analytics.py` from the repository root. The expanded Q9–Q14 verification is documented in [EXPANDED_ANALYTICS.md](EXPANDED_ANALYTICS.md).

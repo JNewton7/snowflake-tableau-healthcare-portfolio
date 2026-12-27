@@ -42,6 +42,37 @@
       "file": "q8_denial_reasons_ranked.csv",
       "rows": 7,
       "sha256": "2435d9cc21070f4d8b21189c6083e6957d6ad0ff562ec9a663636580a41ba07f"
+    },
+    "Q9": {
+      "file": "q9_monthly_readmission_trend.csv",
+      "rows": 23,
+      "sha256": "4e3fcb72cba3f90d7ee945e6de075e2472522ac2f6424d3a4a0131570689149e"
+    },
+    "Q10": {
+      "file": "q10_admission_source_profile.csv",
+      "rows": 3,
+      "sha256": "3936c65f1952914f9a389e9128f8a9d555d7a72e915d0810e275d2d1bd11932d"
+    },
+    "Q11": {
+      "file": "q11_discharge_disposition_profile.csv",
+      "rows": 4,
+      "sha256": "296c064a50d7bbbfdd10168d235aed2eb5810bf5b91e8d60a8c0051e3565498a"
+    },
+    "Q12": {
+      "file": "q12_patient_encounter_bands.csv",
+      "rows": 7,
+      "sha256": "1e8bc78c0fde6c16732491062b2bfa221291fd73b823d72e089edc1b29bb80ff"
+    },
+    "Q13": {
+      "file": "q13_patient_utilization_deciles.csv",
+      "rows": 10,
+      "sha256": "860bb2586d90c057369ad783bfdce00ac449ba737b42c54d0dade4a1b1be8e8a"
+    },
+    "Q14": {
+      "file": "q14_provider_specialty_profile.csv",
+      "rows": 12,
+      "sha256": "40bce84c783b4b4e27db30c5f53e0584a96d462eafaf7e1af9546706a4b20483"
     }
-  }
+  },
+  "expanded_source_query_file": "sql/05_expanded_analytics.sql"
 }

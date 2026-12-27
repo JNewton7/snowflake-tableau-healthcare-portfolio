@@ -1,0 +1,8 @@
+band_order,encounter_band,patients,pct_of_enrolled_patients,encounters,pct_of_encounters,avg_encounters_per_patient,is_synthetic
+1,0,720,14.40,0,0.00,0.00,TRUE
+2,1,822,16.44,822,4.11,1.00,TRUE
+3,2,731,14.62,1462,7.31,2.00,TRUE
+4,3-4,1019,20.38,3540,17.70,3.47,TRUE
+5,5-9,1261,25.22,8214,41.07,6.51,TRUE
+6,10-19,413,8.26,5180,25.90,12.54,TRUE
+7,20+,34,0.68,782,3.91,23.00,TRUE

@@ -1,0 +1,4 @@
+admission_source,inpatient_admissions,share_of_inpatient_admissions_pct,avg_length_of_stay_days,eligible_index_discharges,readmissions_30d,readmission_rate_pct,is_synthetic
+Emergency department,1771,55.94,4.07,1677,285,16.99,TRUE
+Physician referral,901,28.46,4.15,868,165,19.01,TRUE
+Direct admission,494,15.60,4.16,475,83,17.47,TRUE

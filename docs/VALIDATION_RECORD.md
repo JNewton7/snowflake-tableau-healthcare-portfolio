@@ -61,7 +61,7 @@ The claim-rule checks cover amount relationships and non-negativity, payment-dat
 
 These totals describe the invented dataset only. They are not real healthcare spending, reimbursement, or utilization measures.
 
-## Analytical query validation — 2026-12-26
+## Core analytical query validation — 2026-12-26
 
 The eight statements in `sql/04_analytical_queries.sql` executed successfully against Snowflake. Every returned row was then compared with an independent recomputation from the raw CSVs using Python standard-library `csv`, `Decimal`, dates, and grouping logic—not Snowflake and not the generator's internal functions.
 
@@ -72,7 +72,20 @@ The eight statements in `sql/04_analytical_queries.sql` executed successfully ag
 
 [`docs/ANALYTICAL_QUERIES.md`](ANALYTICAL_QUERIES.md) documents each metric, definition, observed snapshot, and limit. Matching the raw CSV establishes internal consistency for this frozen synthetic dataset, not real-world validity or performance.
 
-## Tableau Public publication — 2026-12-26
+### Expanded analytical validation — Q9–Q14
+
+The six Phase 2 statements in `sql/05_expanded_analytics.sql` executed successfully against the loaded Snowflake tables on 2026-12-26. Each returned row was independently recomputed from the raw CSVs using standard-library Python and `Decimal` arithmetic, including descending `patient_id` as the explicit tie-breaker for utilization deciles.
+
+- **6/6 expanded queries matched**, with **59/59 rows** across Q9–Q14 (23, 3, 4, 7, 10, 12 rows). Combined with the core pack, the repository contains **14/14 passing result sets and 145/145 matching rows**.
+- **Readmission reconciliation:** Q10 and Q11 each sum to 3,166 inpatient stays, 3,020 eligible index discharges, and 533 readmissions, reproducing the 17.65% overall rate. Q9 covers only the 23 complete months Jan 2024–Nov 2025 and sums to 3,017 index discharges / 533 readmissions = 17.67%; it excludes the partial final month from the plotted trend.
+- **Patient reconciliation:** Q12 bands sum to 5,000 patients and 20,000 encounters; the 720 zero-use enrollees are 14.40%, and 447 enrollees (413 + 34) have 10+ encounters. Q13 has ten groups of 500, sums to 20,000 encounters, and puts 6,439 encounters (32.20%) in the top decile.
+- **Provider reconciliation:** Q14 sums to 150 providers, 150 active providers, 20,000 encounters, and 12 specialties; the top four specialties account for 67.45% of encounters.
+
+The definitions, detailed results, and limits are in [`docs/EXPANDED_ANALYTICS.md`](EXPANDED_ANALYTICS.md). The tracked verifier now checks all 14 exports and ends with `ALL 14 FROZEN EXPORTS MATCH INDEPENDENT RAW-CSV RECOMPUTATION`.
+
+## Tableau Public initial release — 2026-12-26
+
+*Historical record of the original two-dashboard release. The current tracked workbook, links, and verification are in the expanded-publication section below.*
 
 The workbook [`tableau/Snowflake_Tableau_Portfolio_Public.twbx`](../tableau/Snowflake_Tableau_Portfolio_Public.twbx) was built and saved in Tableau Public 2026.3 and published from that signed-in desktop app to the profile of Joe Newton. The public page showed the published workbook and its Revenue Integrity view; the Tableau Public profile listed exactly one vizz after cleanup.
 
@@ -85,6 +98,22 @@ The workbook [`tableau/Snowflake_Tableau_Portfolio_Public.twbx`](../tableau/Snow
 
 - **Independent workbook review:** An independent review checked package CRCs and member counts, workbook structure and titles, sorting rules, the absence of a Q5 worksheet, all ten KPI text values, and the screenshot bar/line counts and ordering. It also checked the sanitization diff, hashes, links, and the full raw-CSV recomputation. No blocking or major issues were found. Limits: the JavaScript-rendered public page was not fetched directly and server-side revision history was not inspected; the published-page observations in this record come from signed-in browser checks.
 - **Publication history note:** A preliminary upload preceded the metadata cleanup described above. The same public workbook title was then republished from the sanitized copy, and an accidental duplicate proof publication was deleted. Tableau Public server-side revision history and cached copies were not inspectable from this machine.
+
+## Expanded Tableau Public publication — four dashboards, 2026-12-26
+
+Joe approved Phase 2 to surface operational and population data beyond the original cost/revenue views. The original two dashboards remain in the same workbook and the two new dashboards were added to the same Tableau Public workbook URL.
+
+- **Current workbook:** [`tableau/Snowflake_Tableau_Portfolio_Public.twbx`](../tableau/Snowflake_Tableau_Portfolio_Public.twbx), **50,509 bytes**, SHA-256 `41a0b4b482760c86eb246a8bfa7c1396e41d33a4dd2d63de3069ed22551308c1`.
+- **Current package contents:** one `.twb` + **14 embedded `.hyper` extracts**; **14 datasources, 16 worksheets, four fixed 1200 × 800 dashboards, 20 windows**; no macros or external data connections are required at view time. All 14 new CSV exports are synthetic-flagged.
+- **Live workbook:** [Snowflake_Tableau_Portfolio on Tableau Public](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATAUtilizationCost). The signed-in browser was checked after republishing and displayed the updated Utilization & Cost view with the revised `INPATIENT 30-DAY READMISSION` KPI and the updated public URL including `SYNTHETICDATAUtilizationCost`.
+- **Added dashboards:** [Admissions & Readmissions](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATAAdmissionsReadmissions) and [Patients & Provider Network](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATAPatientsProviderNetwork), linked here using the published workbook's sheet-name convention; original Util/Revenue deep links remain unchanged.
+- **Admissions & Readmissions rendered content:** five KPI cards (3,166 inpatient admissions; 4.11 average inpatient days; 3,020 eligible index discharges; 533 readmissions; 17.65% 30-day readmission rate); monthly index discharges for 23 complete months; monthly readmission rate for the same 23 months; admissions by three sources (ED 1,771; physician referral 901; direct 494); readmission rate by admission source (19.01%, 17.47%, 16.99% ordered descending); discharge disposition mix (home 2,050; home health 592; SNF 359; inpatient rehab 165). All rendered views were inspected after the final label refinements.
+- **Patients & Provider Network rendered content:** five KPI cards (5,000 enrolled; 4,280 with an encounter; 4.67 encounters per active patient; 447 patients with 10+ encounters; 32.20% top-decile encounter share); encounters by 12 provider specialties sorted descending from Internal Medicine 3,786 to Orthopedics 482; patients in seven encounter-count bands in order 0 → 20+ (including 720 zero-use); encounter share for ten deciles from Top 10% 32.20% to Bottom 10% 0.00%. All rendered views were inspected after the final label refinements.
+- **Screenshots:** `docs/images/tableau-admissions-readmissions.png` (SHA-256 `ca4d2b8f2dca0c6559b6f70506618f5f6f5fbe880ed6b95696dfcb6d584a9212`) and `docs/images/tableau-patients-provider-network.png` (SHA-256 `998dcf7fe208423749b339d0ec29312e5ec7776805be7652a28442ebcff9dbd9`), both 1119 × 744 crops of clean rendered views. The two original screenshots were refreshed; Utilization now carries the clearer inpatient readmission KPI label (SHA-256 `3056c77357fac88cf56c529038cc8255d64e52f12395db2c69064cc6ac057de0`); Revenue screenshot remains `87cab44d3a55a69343f90b04b20c0d5ed11412ac97a52a41efa2ca72b9114fda`.
+- **Clean package:** built from a new 14-source Tableau-saved starter, stripped of machine paths/fingerprint identifiers, scanned for local paths/account IDs/tokens, and reopened from the sanitized package in Tableau Public where all four dashboards rendered. The tracked workbook is the exact sanitized copy opened for verification, with no local CSV access required.
+- **Publication state:** expanded workbook republished through the signed-in Tableau Public desktop app under the existing workbook title; one workbook remains on the profile. Server-side revision history/cached copies are not inspectable from this machine; this record does not claim they were purged.
+
+**Expanded-scope limits:** the two new dashboards are descriptive synthetic views only. The readmission measure is unadjusted and inpatient-only, and provider/patient concentration is a designed generator property rather than a real-world finding.
 
 ## Local generator validation
 

@@ -1,0 +1,13 @@
+specialty,providers,active_providers,encounters,unique_patients,share_of_encounters_pct,avg_encounters_per_provider,avg_encounters_per_patient,is_synthetic
+Internal Medicine,13,13,3786,2258,18.93,291.2,1.68,TRUE
+Hospital Medicine,13,13,3356,2049,16.78,258.2,1.64,TRUE
+Family Medicine,13,13,3264,2105,16.32,251.1,1.55,TRUE
+Emergency Medicine,13,13,3084,2034,15.42,237.2,1.52,TRUE
+Psychiatry,12,12,1242,1013,6.21,103.5,1.23,TRUE
+Cardiology,13,13,1117,922,5.59,85.9,1.21,TRUE
+Pediatrics,13,13,955,837,4.78,73.5,1.14,TRUE
+Pulmonology,12,12,800,718,4.00,66.7,1.11,TRUE
+Neurology,12,12,682,618,3.41,56.8,1.10,TRUE
+Surgery,12,12,668,601,3.34,55.7,1.11,TRUE
+Oncology,12,12,564,517,2.82,47.0,1.09,TRUE
+Orthopedics,12,12,482,448,2.41,40.2,1.08,TRUE
