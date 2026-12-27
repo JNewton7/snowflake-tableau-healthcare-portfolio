@@ -196,6 +196,6 @@ The full default run is checked separately for output counts and manifest consis
 - [x] All six CSVs loaded; live structural and relational validation passed
 - [x] Eight documented analytical SQL queries executed; all results independently reconciled
 - [x] Two Tableau Public dashboards published
-- [ ] Public release with screenshots, validation record, and dashboard links
+- [x] Public release with screenshots, validation record, and dashboard links
 
 The project is intentionally small: two polished dashboards and a well-documented model take priority over extra scope.
