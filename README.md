@@ -2,7 +2,24 @@
 
 An independent portfolio project turning a **fictional healthcare claims and utilization dataset** into a governed star schema, reusable analytical SQL, and two Tableau Public dashboards.
 
-> **Status: in development — Snowflake live, validated, and analytical SQL complete.** The deterministic generator and local tests are working. On 2026-12-26 the portfolio schema was created in Snowflake, all six tables loaded, the structural and relational validation checks passed, and all eight documented analytical queries executed and matched an independent raw-CSV recomputation. The Tableau dashboards are still to do.
+> **Status: published.** The synthetic data generator, Snowflake warehouse load, analytical SQL, independent validation, and two interactive Tableau Public dashboards are complete. The portfolio describes fictional data and synthetic patterns only.
+
+## Live dashboards
+
+**Explore the published workbook:** [Snowflake + Tableau Healthcare Analytics Portfolio on Tableau Public](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATARevenueIntegrity)
+
+- [SYNTHETIC DATA | Utilization & Cost](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATAUtilizationCost) — encounters and allowed cost over time, payer and encounter-type mix, inpatient length of stay, and readmission KPIs.
+- [SYNTHETIC DATA | Revenue Integrity](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATARevenueIntegrity) — denial rate by payer, denial reasons, and open accounts-receivable aging.
+
+The interactive workbook uses eight CSV extracts materialized inside the packaged workbook, so it does not require the Snowflake trial to stay active. Every dashboard title identifies the data as synthetic.
+
+### Utilization & Cost
+
+![Synthetic-data Utilization and Cost dashboard](docs/images/tableau-utilization-cost.png)
+
+### Revenue Integrity
+
+![Synthetic-data Revenue Integrity dashboard](docs/images/tableau-revenue-integrity.png)
 
 ## Synthetic-data notice
 
@@ -14,7 +31,7 @@ An independent portfolio project turning a **fictional healthcare claims and uti
 - The data contains no names, addresses, contact details, medical-record numbers, or real provider identifiers.
 - Built-in patterns are illustrative design choices, **not real-world rates, prices, clinical findings, or benchmarks**. Do not use this dataset for clinical, insurance, actuarial, reimbursement, or financial decisions.
 
-## What the project will demonstrate
+## What the project demonstrates
 
 1. A repeatable synthetic-data workflow with relational integrity checks.
 2. Dimensional modeling and data loading in Snowflake.
@@ -116,7 +133,10 @@ Generated files are ignored by Git because they are reproducible from the pinned
 ├── docs/
 │   ├── ANALYTICAL_QUERIES.md
 │   ├── DATA_DICTIONARY.md
-│   └── VALIDATION_RECORD.md
+│   ├── VALIDATION_RECORD.md
+│   └── images/
+│       ├── tableau-revenue-integrity.png
+│       └── tableau-utilization-cost.png
 ├── generator/
 │   ├── __init__.py
 │   └── generate_data.py
@@ -127,7 +147,8 @@ Generated files are ignored by Git because they are reproducible from the pinned
 │   ├── 03_validation.sql
 │   └── 04_analytical_queries.sql
 ├── tableau/
-│   └── README.md                 # dashboard build guide
+│   ├── README.md                 # dashboard build record
+│   └── Snowflake_Tableau_Portfolio_Public.twbx
 └── tests/
     └── test_generate_data.py
 ```
@@ -165,7 +186,7 @@ The local `unittest` suite checks a smaller deterministic dataset for:
 - monetary invariants and status rules for `Paid`, `Open`, and `Denied` lines;
 - CSV headers, manifest row counts, SHA-256 checksums, and repeatable file bytes.
 
-The full default run is checked separately for output counts and manifest consistency. The Snowflake bootstrap, DDL, six-table load, and expanded validation SQL were executed live on 2026-12-26. Every row count matched; synthetic-flag, orphan-key, claim-rule, and cross-table consistency checks all returned zero failures. The [live validation record](docs/VALIDATION_RECORD.md) lists the observed results and limits. The eight analytical queries executed successfully against Snowflake and every returned row matched an independent recomputation from the raw CSVs; the recomputation is now reproducible through [`analysis/verify_analytics.py`](analysis/verify_analytics.py). Both Tableau workbooks are still to do.
+The full default run is checked separately for output counts and manifest consistency. The Snowflake bootstrap, DDL, six-table load, and expanded validation SQL were executed live on 2026-12-26. Every row count matched; synthetic-flag, orphan-key, claim-rule, and cross-table consistency checks all returned zero failures. The [live validation record](docs/VALIDATION_RECORD.md) lists the observed results and limits. The eight analytical queries executed successfully against Snowflake and every returned row matched an independent recomputation from the raw CSVs; the recomputation is reproducible through [`analysis/verify_analytics.py`](analysis/verify_analytics.py). The two Tableau Public dashboards were checked in rendered views and published from a self-contained workbook with eight embedded extracts.
 
 ## Roadmap
 
@@ -174,7 +195,7 @@ The full default run is checked separately for output counts and manifest consis
 - [x] Snowflake database, schema, stage, tables, and warehouse created
 - [x] All six CSVs loaded; live structural and relational validation passed
 - [x] Eight documented analytical SQL queries executed; all results independently reconciled
-- [ ] Two Tableau Public dashboards published
+- [x] Two Tableau Public dashboards published
 - [ ] Public release with screenshots, validation record, and dashboard links
 
 The project is intentionally small: two polished dashboards and a well-documented model take priority over extra scope.

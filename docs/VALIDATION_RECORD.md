@@ -72,6 +72,19 @@ The eight statements in `sql/04_analytical_queries.sql` executed successfully ag
 
 [`docs/ANALYTICAL_QUERIES.md`](ANALYTICAL_QUERIES.md) documents each metric, definition, observed snapshot, and limit. Matching the raw CSV establishes internal consistency for this frozen synthetic dataset, not real-world validity or performance.
 
+## Tableau Public publication — 2026-12-26
+
+The workbook [`tableau/Snowflake_Tableau_Portfolio_Public.twbx`](../tableau/Snowflake_Tableau_Portfolio_Public.twbx) was built and saved in Tableau Public 2026.3 and published from that signed-in desktop app to the profile of Joe Newton. The public page showed the published workbook and its Revenue Integrity view; the Tableau Public profile listed exactly one vizz after cleanup.
+
+- **Live workbook:** [Snowflake_Tableau_Portfolio](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATARevenueIntegrity).
+- **Contents:** eight embedded `.hyper` extracts, eight worksheets, and two fixed 1200 × 800 dashboards titled `SYNTHETIC DATA | Utilization & Cost` and `SYNTHETIC DATA | Revenue Integrity`.
+- **Utilization & Cost rendered content:** five KPI cards (20,000 encounters; 4,280 patients; $31.16M allowed cost proxy; $1,558.12 allowed per encounter; 17.65% 30-day readmission) plus monthly encounters, allowed cost per encounter, allowed cost by payer, allowed cost by encounter type, and inpatient length-of-stay charts. The monthly series includes all 24 months. The readmission figure is the overall complete-follow-up rate; the partial final month in Q5 is not plotted as a trend.
+- **Revenue Integrity rendered content:** five KPI cards (41,478 claim lines; 3,284 denied lines; 7.92% denial rate; $5.42M denied billed charges; $1.65M open outstanding) plus denial rate by payer, denial reasons ranked by denied lines, and open AR outstanding by six aging buckets. Both ranked charts were checked in descending order and aging buckets in chronological order.
+- **Readback:** Rendered desktop workbook screenshots were inspected for both dashboards and saved as `docs/images/tableau-utilization-cost.png` and `docs/images/tableau-revenue-integrity.png`. The public browser page was opened and its rendered Revenue Integrity view and address were checked. Tableau Public displayed amounts rounded for readability (for example $31.16M and $5.42M); the underlying extracts retain the exact exported decimals.
+- **Self-contained / clean package:** A saved public workbook was confirmed to reopen from its embedded extracts with no Snowflake connection or local CSV access; a second check opened the sanitized package successfully. Before committing, the tracked package was stripped of machine-specific extract paths and workbook fingerprint identifiers, then scanned for local paths, account identifiers, and credentials. Its SHA-256 is `435a858c3674ef0fa2fcaed8d4679e5c36ed3b3bb2245334fae8512bc8dafb6b`.
+
+**Limit:** Visual inspection confirms the dashboards render and the displayed values agree with the verified exports; no automated pixel-level test or independent Tableau workbook code review has been recorded yet.
+
 ## Local generator validation
 
 The local `unittest` suite has 12 tests, passing on Python 3.11.9, 3.13.0, and 3.14.7. It covers deterministic reproduction, CSV/manifest checksums, synthetic identifiers, primary-key uniqueness, dimensions, encounter dates/non-overlap, claim relationships and financial/status invariants, locale-independent English date labels, and very small encounter targets.

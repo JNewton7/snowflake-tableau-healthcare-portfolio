@@ -1,6 +1,6 @@
-# Tableau Dashboard Build Guide
+# Tableau Dashboard Build Record
 
-**Status:** source extracts are ready in [`analysis/exports/`](../analysis/exports/); the two Tableau Public workbooks have not been authored or published yet.
+**Status: published.** The interactive workbook is live at [Snowflake + Tableau Healthcare Analytics Portfolio](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATARevenueIntegrity). The tracked packaged copy is [`Snowflake_Tableau_Portfolio_Public.twbx`](Snowflake_Tableau_Portfolio_Public.twbx): two fixed 1200 × 800 dashboards, eight worksheets, and eight embedded Tableau extracts. Local machine paths and workbook fingerprint identifiers were removed from the packaged workbook before publication; it was reopened to confirm it renders from the embedded extracts. Screenshots are in [`docs/images/`](../docs/images/).
 
 Tableau Desktop Public Edition connects to files, so the frozen CSV extracts are the intended data source. They match the verified Snowflake queries in `sql/04_analytical_queries.sql` and contain only fictional data. Each CSV includes `is_synthetic = TRUE`.
 
@@ -59,13 +59,13 @@ Tableau Desktop Public Edition connects to files, so the frozen CSV extracts are
 
 ## Authoring and publication checklist
 
-- [ ] Install/sign in to Tableau Desktop Public Edition with a Tableau Public profile.
-- [ ] Connect each CSV from `analysis/exports/` as a text file; confirm date fields parse (Q1 `month_start`, Q5 `discharge_month`) and numeric fields are measures, not strings.
-- [ ] Build the two dashboards using the titles, KPI definitions, and sheets above.
-- [ ] Confirm visible titles carry SYNTHETIC DATA and no sheet suggests real-world benchmarks.
-- [ ] Exclude or annotate the partial Q5 December 2025 point; use complete months for the published trend.
-- [ ] Check dashboard size/readability in a fresh view and check rendered numbers against the export values.
-- [ ] Save the packaged workbooks (`.twbx`) or published links, add screenshots under `docs/images/`, and update the top-level README with dashboard links.
-- [ ] Publish to Tableau Public only after the verification pass; keep GitHub private until the entire portfolio is complete.
+- [x] Install/sign in to Tableau Desktop Public Edition with a Tableau Public profile.
+- [x] Connect each CSV from `analysis/exports/` as a text file; confirm date fields parse and numeric fields are measures or deliberate category keys.
+- [x] Build the two dashboards using the titles, KPI definitions, and sheets above.
+- [x] Confirm visible titles carry SYNTHETIC DATA and no sheet suggests real-world benchmarks.
+- [x] Do not plot the partial Q5 December 2025 point. Q5 is not a trend sheet in the published workbook; the readmission KPI uses the complete-follow-up overall result (533 / 3,020 = 17.65%).
+- [x] Check dashboard size/readability in a fresh view and inspect the rendered values against the export values.
+- [x] Save the packaged workbook, add screenshots under `docs/images/`, and update the top-level README with dashboard links.
+- [x] Publish to Tableau Public; keep GitHub private until the final repository checks are complete.
 
 See [`docs/ANALYTICAL_QUERIES.md`](../docs/ANALYTICAL_QUERIES.md) for every metric definition and observed value. The CSV field-level notes are in [`analysis/README.md`](../analysis/README.md).
