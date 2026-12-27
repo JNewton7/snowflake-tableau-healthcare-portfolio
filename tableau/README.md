@@ -28,7 +28,7 @@ Tableau Desktop Public Edition connects to files, so the frozen CSV extracts are
 | Allowed per encounter | $1,558.12 | Total allowed / total encounters; not the average of monthly ratios |
 | 30-day inpatient readmission rate | 17.65% | `q5_readmission_by_month`: sum of `readmissions_30d` / sum of `index_discharges` |
 
-### Suggested sheets
+### Design notes for future refinement
 
 1. **Monthly encounters and allowed cost per encounter** — `q1_monthly_utilization_cost.csv`. Bars for `encounter_count`; a second axis/line for `allowed_per_encounter`. The first two rolling-average rows are partial 1- and 2-month windows, so if using the rolling field, label it "up to 3 months." Keep the actual monthly count and ratio as the primary marks.
 2. **Encounter-type profile** — `q3_encounter_type_profile.csv`. Sorted horizontal bars of `total_allowed_amount` by `encounter_type`; show `allowed_per_encounter` and `encounter_share_pct` as labels or tooltips. A companion bar of encounter count makes the volume-versus-cost contrast explicit.
@@ -51,7 +51,7 @@ Tableau Desktop Public Edition connects to files, so the frozen CSV extracts are
 | Denied billed charges | $5,415,697.44 | Sum of `q8.denied_billed_amount`; gross fictional charges, not lost profit |
 | Open outstanding | $1,649,418.78 | Sum of `q7_open_ar_aging.outstanding_amount` |
 
-### Suggested sheets
+### Design notes for future refinement
 
 1. **Denial rate by payer** — `q6_denial_rate_by_payer.csv`. Horizontal bars sorted by `denial_rate_pct`, labeled with rate and `denied_lines`; include `claim_lines`, `denied_billed_amount`, and `share_of_denied_lines_pct` in tooltips. Use a rate axis that starts at zero.
 2. **Open AR by aging bucket** — `q7_open_ar_aging.csv`. Bars ordered by bucket order (0–30, 31–60, 61–90, 91–180, 181–365, 366+ days), with `outstanding_amount` as bar and `pct_of_open_outstanding` as label/tooltip. Optionally show `open_lines` in tooltip. A sequential blue or amber ramp is enough; do not imply that every older bucket is automatically bad.

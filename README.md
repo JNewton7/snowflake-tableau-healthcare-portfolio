@@ -11,7 +11,7 @@ An independent portfolio project turning a **fictional healthcare claims and uti
 - [SYNTHETIC DATA | Utilization & Cost](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATAUtilizationCost) — encounters and allowed cost over time, payer and encounter-type mix, inpatient length of stay, and readmission KPIs.
 - [SYNTHETIC DATA | Revenue Integrity](https://public.tableau.com/app/profile/joe.newton4302/viz/Snowflake_Tableau_Portfolio/SYNTHETICDATARevenueIntegrity) — denial rate by payer, denial reasons, and open accounts-receivable aging.
 
-The interactive workbook uses eight CSV extracts materialized inside the packaged workbook, so it does not require the Snowflake trial to stay active. Every dashboard title identifies the data as synthetic.
+The interactive workbook uses eight data extracts built from the verified CSV exports and materialized inside the packaged workbook, so it does not require the Snowflake trial to stay active. Every dashboard title identifies the data as synthetic.
 
 ### Utilization & Cost
 
